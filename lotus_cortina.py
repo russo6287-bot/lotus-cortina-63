@@ -20,7 +20,6 @@ def genera_certificato_png():
     img = Image.new("RGB", (W, H), "#0b1410")
     draw = ImageDraw.Draw(img)
 
-    # Sfondo con sfumatura verde racing -> nero -> verde racing
     for y in range(H):
         dist = abs(y - H / 2) / (H / 2)
         r = int(11 + 6 * dist)
@@ -34,11 +33,9 @@ def genera_certificato_png():
     cream = "#e6ede8"
     muted = "#9eb0a5"
 
-    # Doppia cornice dorata ufficiale
     draw.rectangle([32, 32, W - 32, H - 32], outline=gold, width=6)
     draw.rectangle([50, 50, W - 50, H - 50], outline=gold, width=2)
 
-    # Borchie dorate agli angoli
     for cx, cy in [(50, 50), (W - 50, 50), (50, H - 50), (W - 50, H - 50)]:
         draw.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=gold)
 
@@ -64,12 +61,10 @@ def genera_certificato_png():
         tw = bbox[2] - bbox[0]
         draw.text(((W - tw) / 2, y), text, font=font, fill=fill)
 
-    # Testi certificato
     center_text(88, "ARCHIVIO COLLEZIONI PRIVATE  •  EDIZIONE SPECIALE NATALE", f_sub, gold)
     center_text(135, "CERTIFICATO DI AUTENTICITÀ", f_title, white)
     center_text(198, "ESEMPLARE UNICO 1 DI 1   |   REGISTRO N° 25-12-2026-MP", f_reg, muted)
 
-    # Linea oro divisoria
     draw.line([(260, 236), (W - 260, 236)], fill=gold, width=3)
 
     center_text(270, "SI CERTIFICA CHE LA PRESENTE OPERA È STATA REALIZZATA E CONFERITA A:", f_reg, cream)
@@ -82,23 +77,19 @@ def genera_certificato_png():
     center_text(516, "la grafica tecnica è stata disegnata su misura e ogni componente è stato scelto, allestito", f_serif, cream)
     center_text(550, "e assemblato con cura per dare vita a un esemplare esclusivo pensato apposta per te.", f_serif, cream)
 
-    # Linea inferiore
     draw.line([(120, 610), (W - 120, 610)], fill="#5e5226", width=2)
 
-    # Colonna sinistra: Data
     draw.text((130, 642), "DATA DI EMISSIONE", font=f_small, fill=muted)
     draw.text((130, 668), "25 Dicembre 2026", font=f_sub, fill=white)
 
-    # Sigillo centrale 1 DI 1
     sx, sy = W // 2, 690
     draw.ellipse([sx - 56, sy - 56, sx + 56, sy + 56], fill="#172920", outline=gold, width=4)
     draw.ellipse([sx - 46, sy - 46, sx + 46, sy + 46], outline=gold, width=1)
     center_text(sy - 20, "1 DI 1", f_sub, gold_light)
     center_text(sy + 6, "CUSTOM", f_small, gold)
 
-    # Colonna destra: Firma
     r_lbl = "IDEATO E ASSEMBLATO CON AMORE DA"
-    r_sig = "Laura Russo ❤️"
+    r_sig = "Chi ti ama infinitamente ❤️"
     w_lbl = draw.textbbox((0, 0), r_lbl, font=f_small)[2]
     w_sig = draw.textbbox((0, 0), r_sig, font=f_serif_i)[2]
     draw.text((W - 130 - w_lbl, 642), r_lbl, font=f_small, fill=muted)
@@ -107,7 +98,8 @@ def genera_certificato_png():
     buf = BytesIO()
     img.save(buf, format="PNG")
     return buf.getvalue()
-# --- STILE DARK LUXURY / CARBONIO & ORO ---
+
+# --- STILE DARK LUXURY MOBILE-FIRST ---
 st.markdown("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=Orbitron:wght@600;800;900&display=swap');
@@ -119,61 +111,80 @@ st.markdown("""
         background: radial-gradient(circle at top, #132a1e 0%, #0b110e 55%, #070a08 100%);
         color: #f1f5f2;
     }
+    /* Riduce i margini laterali su telefono per dare respiro ai contenuti */
+    .block-container {
+        padding-top: 1.2rem !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+        padding-bottom: 3rem !important;
+        max-width: 680px !important;
+    }
     .glass-card {
         background: rgba(255, 255, 255, 0.04);
         backdrop-filter: blur(10px);
         border: 1px solid rgba(212, 175, 55, 0.25);
-        border-left: 5px solid #d4af37;
-        border-radius: 16px;
-        padding: 20px;
-        margin-bottom: 18px;
+        border-left: 4px solid #d4af37;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
         box-shadow: 0 8px 20px rgba(0,0,0,0.35);
     }
     .glass-badge {
         display: inline-block;
         background: #d4af37;
         color: #0b110e !important;
-        font-size: 0.72rem;
+        font-size: 0.68rem;
         font-weight: 900;
-        padding: 3px 10px;
+        padding: 3px 9px;
         border-radius: 6px;
         text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 8px;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
     }
     .glass-title {
-        font-size: 1.15rem;
+        font-size: 1.05rem;
         font-weight: 800;
         color: #f7df8b !important;
         margin-bottom: 6px;
+        line-height: 1.3;
     }
     p, li, label, .stMarkdown, span {
         color: #e6ede8 !important;
     }
+    /* Schede perfettamente proporzionate su iPhone senza tagli */
     div[data-baseweb="tab-list"] {
-        gap: 8px;
+        display: flex !important;
+        width: 100% !important;
+        gap: 5px !important;
     }
     button[data-baseweb="tab"] {
+        flex: 1 !important;
+        padding: 8px 4px !important;
         background-color: rgba(255,255,255,0.05) !important;
         border-radius: 10px !important;
         color: #f1f5f2 !important;
-        border: 1px solid rgba(212,175,55,0.2) !important;
+        border: 1px solid rgba(212,175,55,0.25) !important;
+        justify-content: center !important;
+    }
+    button[data-baseweb="tab"] p {
+        font-size: 0.76rem !important;
+        font-weight: 700 !important;
+        white-space: nowrap !important;
     }
     button[aria-selected="true"] {
         background-color: #123524 !important;
         border: 1px solid #d4af37 !important;
     }
-    /* Stile dorato per il pulsante di download nativo */
     div.stDownloadButton > button {
         width: 100%;
         background: linear-gradient(90deg, #d4af37, #f5dc84) !important;
         color: #0b110e !important;
         border: none !important;
-        padding: 14px 24px !important;
+        padding: 14px 18px !important;
         border-radius: 30px !important;
         font-weight: 900 !important;
-        font-size: 0.95rem !important;
-        letter-spacing: 0.8px !important;
+        font-size: 0.88rem !important;
+        letter-spacing: 0.5px !important;
         box-shadow: 0 5px 18px rgba(212,175,55,0.45) !important;
         margin-top: 8px !important;
     }
@@ -184,10 +195,11 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# --- 1. HERO + ISPEZIONE INTERATTIVA HOTSPOT ---
+# --- 1. HERO + ISPEZIONE INTERATTIVA HOTSPOT (ALTEZZA CALIBRATA PER MOBILE) ---
 if os.path.exists("hero_auto.jpg"):
     img_b64 = get_base64_image("hero_auto.jpg")
-    visual_base = f'<img src="data:image/jpeg;base64,{img_b64}" style="width:100%; display:block; border-radius:14px;" alt="Lotus Cortina Mk1">'
+    visual_base = f'<img src="data:image/jpeg;base64,{img_b64}" style="width:100%; display:block; border-radius:12px;" alt="Lotus Cortina Mk1">'
+    hero_height = 515
 else:
     visual_base = """
     <svg width="100%" viewBox="0 0 560 185" xmlns="http://www.w3.org/2000/svg" style="display:block;">
@@ -265,68 +277,70 @@ else:
         </g>
     </svg>
     """
+    hero_height = 420
 
 components.html(f"""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=Orbitron:wght@700;900&display=swap');
+    * {{ box-sizing: border-box; }}
     body {{ margin: 0; background: transparent; font-family: 'Montserrat', sans-serif; color: #f1f5f2; }}
     .garage-hero {{
         background: linear-gradient(145deg, rgba(18, 53, 36, 0.95), rgba(10, 20, 15, 0.98));
         border: 1.5px solid rgba(212, 175, 55, 0.65);
-        border-radius: 22px;
-        padding: 24px 18px;
+        border-radius: 18px;
+        padding: 18px 14px;
         text-align: center;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
     }}
     .tag-edition {{
         display: inline-block;
         background: rgba(212, 175, 55, 0.15);
         border: 1px solid #d4af37;
         color: #f7df8b;
-        padding: 4px 15px;
+        padding: 4px 12px;
         border-radius: 30px;
-        font-size: 0.72rem;
+        font-size: 0.66rem;
         font-weight: 800;
-        letter-spacing: 2px;
+        letter-spacing: 1.4px;
         text-transform: uppercase;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
     }}
     .hero-main-title {{
         font-family: 'Orbitron', sans-serif;
-        font-size: 1.95rem;
+        font-size: clamp(1.35rem, 5.5vw, 1.95rem);
         font-weight: 900;
         color: #ffffff;
-        letter-spacing: 2px;
+        letter-spacing: 1.5px;
         margin: 0;
         text-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
     }}
     .gold-line {{
-        height: 3px;
+        height: 2px;
         width: 65%;
-        margin: 10px auto;
+        margin: 8px auto;
         background: linear-gradient(90deg, transparent, #d4af37, transparent);
     }}
     .hotspot-stage {{
         position: relative;
-        max-width: 480px;
-        margin: 8px auto;
+        max-width: 460px;
+        margin: 4px auto;
     }}
     @keyframes pulseGold {{
         0% {{ transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.85); }}
-        70% {{ transform: translate(-50%, -50%) scale(1.15); box-shadow: 0 0 0 12px rgba(212, 175, 55, 0); }}
+        70% {{ transform: translate(-50%, -50%) scale(1.15); box-shadow: 0 0 0 10px rgba(212, 175, 55, 0); }}
         100% {{ transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }}
     }}
     .hs-btn {{
         position: absolute;
-        width: 26px;
-        height: 26px;
+        width: 24px;
+        height: 24px;
         border-radius: 50%;
         background: radial-gradient(circle, #fff3b8 10%, #d4af37 80%);
         border: 2px solid #0b110e;
         color: #0b110e;
         font-weight: 900;
-        font-size: 14px;
-        line-height: 22px;
+        font-size: 13px;
+        line-height: 20px;
         text-align: center;
         cursor: pointer;
         animation: pulseGold 2s infinite;
@@ -339,27 +353,26 @@ components.html(f"""
         transform: translate(-50%, -50%) scale(1.2);
     }}
     .hs-card {{
-        background: rgba(9, 15, 12, 0.92);
+        background: rgba(9, 15, 12, 0.94);
         border: 1px solid #d4af37;
-        border-radius: 14px;
-        padding: 12px 16px;
-        margin-top: 10px;
+        border-radius: 12px;
+        padding: 11px 13px;
+        margin-top: 8px;
         text-align: left;
-        min-height: 68px;
-        transition: all 0.25s ease;
+        min-height: 92px;
     }}
     .hs-title {{
         color: #f7df8b;
         font-weight: 800;
-        font-size: 0.88rem;
+        font-size: 0.78rem;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.4px;
         margin-bottom: 4px;
     }}
     .hs-body {{
         color: #dce6e0;
-        font-size: 0.84rem;
-        line-height: 1.45;
+        font-size: 0.78rem;
+        line-height: 1.4;
     }}
     </style>
 
@@ -367,7 +380,7 @@ components.html(f"""
         <div class="tag-edition">🎄 Collezione Privata • 25 Dicembre</div>
         <h1 class="hero-main-title">LOTUS CORTINA Mk1</h1>
         <div class="gold-line"></div>
-        <div style="font-size: 0.74rem; color: #f7df8b; letter-spacing: 1px; margin-bottom: 4px;">
+        <div style="font-size: 0.66rem; color: #f7df8b; letter-spacing: 0.8px; margin-bottom: 4px;">
             👆 TOCCA I PALLINI DORATI PER ISPEZIONARE LA VETTURA
         </div>
 
@@ -412,63 +425,64 @@ components.html(f"""
         document.getElementById('hs-body').innerHTML = hotspots[idx].body;
     }}
     </script>
-""", height=435)
+""", height=hero_height)
 
-# --- 2. TACHIMETRO ANALOGICO SMITHS 0-100 KM/H IN 9,1 S + TOP SPEED 168 KM/H ---
+# --- 2. TACHIMETRO ANALOGICO SMITHS COMPATTO (3 COLONNE AFFIANCATE + PULSANTE VISIBILE) ---
 components.html("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800;900&family=Orbitron:wght@700;900&display=swap');
+    * { box-sizing: border-box; }
     body { margin: 0; background: transparent; font-family: 'Montserrat', sans-serif; color: white; }
     .dash-box {
         background: linear-gradient(145deg, #111915, #0a0f0c);
         border: 1.5px solid rgba(212,175,55,0.45);
-        border-radius: 20px;
-        padding: 18px 14px;
+        border-radius: 18px;
+        padding: 14px 10px;
         text-align: center;
     }
     .dash-head {
-        font-size: 0.72rem;
-        letter-spacing: 2px;
+        font-size: 0.66rem;
+        letter-spacing: 1.3px;
         color: #d4af37;
         font-weight: 800;
         text-transform: uppercase;
-        margin-bottom: 10px;
+        margin-bottom: 6px;
     }
     .digital-row {
-        display: flex;
-        justify-content: center;
-        gap: 14px;
-        margin-top: 8px;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-top: 6px;
     }
     .digi-pill {
         background: rgba(255,255,255,0.04);
         border: 1px solid rgba(212,175,55,0.3);
-        border-radius: 12px;
-        padding: 8px 14px;
-        min-width: 105px;
+        border-radius: 10px;
+        padding: 7px 4px;
     }
-    .digi-lbl { font-size: 0.62rem; color: #9eb0a5; letter-spacing: 1px; text-transform: uppercase; }
-    .digi-val { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; font-weight: 900; color: #f7df8b; margin-top: 2px; }
+    .digi-lbl { font-size: 0.56rem; color: #9eb0a5; letter-spacing: 0.6px; text-transform: uppercase; }
+    .digi-val { font-family: 'Orbitron', sans-serif; font-size: 0.92rem; font-weight: 900; color: #f7df8b; margin-top: 2px; }
     .launch-btn {
-        margin-top: 14px;
+        margin-top: 12px;
+        width: 100%;
+        max-width: 340px;
         background: linear-gradient(90deg, #d4af37, #f3d779);
         color: #0b110e;
         border: none;
-        padding: 12px 24px;
+        padding: 12px 16px;
         border-radius: 30px;
         font-weight: 900;
-        font-size: 0.85rem;
-        letter-spacing: 1px;
+        font-size: 0.8rem;
+        letter-spacing: 0.6px;
         cursor: pointer;
         box-shadow: 0 4px 16px rgba(212,175,55,0.4);
     }
     </style>
 
     <div class="dash-box">
-        <div class="dash-head">Strumentazione Smiths • Simulatore 0–100 km/h (9,1 s)</div>
+        <div class="dash-head">Strumentazione Smiths • Simulatore 0–100 (9,1 s)</div>
 
-        <svg width="230" height="150" viewBox="0 0 240 155" style="margin: 0 auto; display: block;">
+        <svg width="210" height="132" viewBox="0 0 240 148" style="margin: 0 auto; display: block;">
             <defs>
                 <radialGradient id="dialBg" cx="50%" cy="75%" r="70%">
                     <stop offset="0%" stop-color="#222e27"/>
@@ -500,7 +514,7 @@ components.html("""
                 <div class="digi-val" id="live-speed">0 km/h</div>
             </div>
             <div class="digi-pill">
-                <div class="digi-lbl">Cronometro</div>
+                <div class="digi-lbl">Tempo</div>
                 <div class="digi-val" id="live-time">0.00 s</div>
             </div>
             <div class="digi-pill">
@@ -512,7 +526,7 @@ components.html("""
         <button class="launch-btn" id="launch-btn" onclick="startLaunch()">
             🔥 TEST ACCELERAZIONE 0–100 (9,1 s)
         </button>
-        <div id="launch-msg" style="font-size: 0.78rem; color: #9eb0a5; margin-top: 8px; min-height: 18px;">
+        <div id="launch-msg" style="font-size: 0.72rem; color: #9eb0a5; margin-top: 7px; min-height: 18px;">
             Premi per lanciare il 1558 cc Twin-Cam in pista
         </div>
     </div>
@@ -529,7 +543,7 @@ components.html("""
         const needle = document.getElementById('needle');
 
         btn.style.opacity = "0.6";
-        msg.innerHTML = "🏁 <b style='color:#f7df8b;'>Partenza lanciata! Prima, seconda, terza marcia...</b>";
+        msg.innerHTML = "🏁 <b style='color:#f7df8b;'>Partenza lanciata! Prima, seconda, terza...</b>";
 
         let ctx, osc, gain;
         try {
@@ -555,7 +569,7 @@ components.html("""
                 const p = elapsed / 9.1;
                 speed = Math.round(100 * Math.pow(p, 0.88));
                 if (elapsed >= 9.05) {
-                    msg.innerHTML = "⚡ <b style='color:#4ade80;'>0–100 KM/H RAGGIUNTO IN 9,10 s!</b> Allungo verso il limite...";
+                    msg.innerHTML = "⚡ <b style='color:#4ade80;'>0–100 KM/H IN 9,10 s!</b> Allungo verso 168...";
                 }
             } else if (elapsed <= 12.5) {
                 const p2 = (elapsed - 9.1) / 3.4;
@@ -581,7 +595,7 @@ components.html("""
                     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
                     osc.stop(ctx.currentTime + 0.5);
                 }
-                msg.innerHTML = "🏆 <b>TOP SPEED 168 KM/H RAGGIUNTA!</b> Prestazione ufficiale Lotus Cortina Mk1.";
+                msg.innerHTML = "🏆 <b>TOP SPEED 168 KM/H RAGGIUNTA!</b>";
                 btn.style.opacity = "1";
                 running = false;
             }
@@ -589,10 +603,10 @@ components.html("""
         requestAnimationFrame(update);
     }
     </script>
-""", height=365)
+""", height=315)
 
-# --- 3. SCHEDE PRINCIPALI ---
-tab1, tab2, tab3 = st.tabs(["📸 5 Segreti del Mito", "🚦 Semaforo & Quiz", "📜 Certificato di Autenticità"])
+# --- 3. SCHEDE PRINCIPALI (ETICHETTE COMPATTE PER IPHONE) ---
+tab1, tab2, tab3 = st.tabs(["📸 5 Segreti", "🚦 Sfida & Quiz", "📜 Certificato"])
 
 with tab1:
     curiosita = [
@@ -638,7 +652,7 @@ with tab1:
             <div class="glass-card">
                 <div class="glass-badge">{item['badge']}</div>
                 <div class="glass-title">{item['titolo']}</div>
-                <p style="margin-bottom:0; line-height:1.6;">{item['testo']}</p>
+                <p style="margin-bottom:0; font-size:0.9rem; line-height:1.55;">{item['testo']}</p>
             </div>
         """, unsafe_allow_html=True)
 
@@ -649,28 +663,29 @@ with tab2:
     components.html("""
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Orbitron:wght@800&display=swap');
+        * { box-sizing: border-box; }
         body { margin: 0; background: transparent; font-family: 'Montserrat', sans-serif; color: white; }
         .f1-box {
             background: linear-gradient(145deg, #131c17, #0b100d);
             border: 1.5px solid rgba(212,175,55,0.5);
-            border-radius: 18px;
-            padding: 18px;
+            border-radius: 16px;
+            padding: 16px 12px;
             text-align: center;
         }
         .lights-bar {
             display: flex;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             background: #060807;
-            padding: 14px;
-            border-radius: 14px;
+            padding: 12px;
+            border-radius: 12px;
             border: 1px solid #2b332f;
-            max-width: 310px;
-            margin: 12px auto;
+            max-width: 290px;
+            margin: 10px auto;
         }
         .light {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             background: #2a1212;
             border: 2px solid #444;
@@ -683,22 +698,22 @@ with tab2:
         }
         .pedal-btn {
             width: 100%;
-            max-width: 310px;
-            padding: 15px;
-            border-radius: 14px;
+            max-width: 290px;
+            padding: 14px;
+            border-radius: 12px;
             border: 2px solid #d4af37;
             background: linear-gradient(180deg, #1d4d36, #112e20);
             color: #ffffff;
             font-weight: 900;
-            font-size: 0.95rem;
-            letter-spacing: 1px;
+            font-size: 0.88rem;
+            letter-spacing: 0.8px;
             cursor: pointer;
             user-select: none;
         }
         </style>
 
         <div class="f1-box">
-            <div style="font-size:0.74rem; color:#d4af37; letter-spacing:1.5px; text-transform:uppercase;">
+            <div style="font-size:0.68rem; color:#d4af37; letter-spacing:1.2px; text-transform:uppercase;">
                 🏎️ Sfida Riflessi • Batti Jim Clark (0,185 s)
             </div>
             <div class="lights-bar">
@@ -711,7 +726,7 @@ with tab2:
             <button class="pedal-btn" id="reaction-btn" onclick="handleReaction()">
                 🚦 AVVIA IL SEMAFORO
             </button>
-            <div id="reaction-res" style="margin-top:10px; font-size:0.85rem; color:#dce6e0; min-height:22px;">
+            <div id="reaction-res" style="margin-top:10px; font-size:0.8rem; color:#dce6e0; min-height:22px;">
                 Accendi le luci e scatta appena si spengono!
             </div>
         </div>
@@ -778,16 +793,16 @@ with tab2:
                 btn.style.color = "#ffffff";
 
                 if (parseFloat(diff) <= 0.185) {
-                    res.innerHTML = `🏆 <b style='color:#4ade80;'>${diff} s! HAI BATTUTO JIM CLARK (0,185 s)!</b> Riflessi da Formula 1!`;
+                    res.innerHTML = `🏆 <b style='color:#4ade80;'>${diff} s! HAI BATTUTO JIM CLARK (0,185 s)!</b>`;
                 } else if (parseFloat(diff) <= 0.280) {
                     res.innerHTML = `🔥 <b style='color:#f7df8b;'>${diff} s!</b> Ottimo scatto da pilota ufficiale Lotus!`;
                 } else {
-                    res.innerHTML = `⏱️ <b>${diff} s</b> — Buon tempo, riprova per battere i 0,185 s di Jim Clark!`;
+                    res.innerHTML = `⏱️ <b>${diff} s</b> — Riprova per battere i 0,185 s di Jim Clark!`;
                 }
             }
         }
         </script>
-    """, height=245)
+    """, height=240)
 
     st.write("---")
     st.subheader("🏁 Quiz Ufficiale (5 Domande)")
@@ -832,7 +847,7 @@ with tab2:
 
             if punti == 5:
                 st.balloons()
-                st.success("🏆 **5 su 5! Pilota Ufficiale Team Lotus!** Ora vai nella scheda **Certificato di Autenticità** per scaricare il tuo attestato!")
+                st.success("🏆 **5 su 5! Pilota Ufficiale Team Lotus!** Ora vai nella scheda **📜 Certificato** per scaricare il tuo attestato!")
             elif punti >= 3:
                 st.info(f"🥈 **{punti} su 5!** Ottimo tempo sul giro!")
             else:
@@ -842,8 +857,8 @@ with tab3:
     st.markdown("""
         <div class="glass-card" style="text-align: center; border-left: 1px solid rgba(212, 175, 55, 0.45); border-top: 4px solid #d4af37;">
             <div class="glass-badge">Documento Riservato • Esemplare 1/1</div>
-            <div class="glass-title" style="font-size: 1.25rem; margin-top: 6px;">📜 Certificato di Autenticità ed Esclusività</div>
-            <p style="margin: 10px auto 4px auto; max-width: 460px; line-height: 1.6; color: #dce6e0 !important;">
+            <div class="glass-title" style="font-size: 1.15rem; margin-top: 6px;">📜 Certificato di Autenticità ed Esclusività</div>
+            <p style="margin: 10px auto 4px auto; max-width: 460px; font-size: 0.9rem; line-height: 1.55; color: #dce6e0 !important;">
                 Il tuo attestato ufficiale è stato emesso e registrato. Scaricalo sul tuo dispositivo per aprirlo e conservarlo.
             </p>
         </div>
