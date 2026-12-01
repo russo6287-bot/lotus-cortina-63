@@ -42,54 +42,61 @@ def genera_certificato_png():
     for cx, cy in [(60, 60), (W - 60, 60), (60, H - 60), (W - 60, H - 60)]:
         draw.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=gold)
 
-    # Caricamento font ad alta leggibilità (Linux + Windows + Pillow 10+ scalabile)
+    # Ricerca automatica di un font TrueType completo di accenti italiani (DejaVu / Liberation / PIL)
+    import PIL
+    pil_dir = os.path.dirname(PIL.__file__)
+    font_candidates_bold = [
+        os.path.join(pil_dir, "DejaVuSans-Bold.ttf"),
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "DejaVuSans-Bold.ttf",
+        "arialbd.ttf"
+    ]
+    font_candidates_reg = [
+        os.path.join(pil_dir, "DejaVuSans.ttf"),
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "DejaVuSans.ttf",
+        "arial.ttf"
+    ]
+    font_candidates_serif = [
+        os.path.join(pil_dir, "DejaVuSerif.ttf"),
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+        "DejaVuSerif.ttf",
+        "georgia.ttf"
+    ]
+    font_candidates_italic = [
+        os.path.join(pil_dir, "DejaVuSerif-Italic.ttf"),
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
+        "DejaVuSerif-Italic.ttf",
+        "georgiai.ttf"
+    ]
+
     def load_font(paths, size):
-        for path in paths:
-            try:
-                return ImageFont.truetype(path, size)
-            except Exception:
-                pass
+        for p in paths:
+            if os.path.exists(p):
+                try:
+                    return ImageFont.truetype(p, size)
+                except Exception:
+                    pass
         try:
             return ImageFont.load_default(size=size)
         except Exception:
             return ImageFont.load_default()
 
-    bold_fonts = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        "arialbd.ttf",
-        "DejaVuSans-Bold.ttf"
-    ]
-    reg_fonts = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-        "arial.ttf",
-        "DejaVuSans.ttf"
-    ]
-    serif_fonts = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
-        "georgia.ttf",
-        "DejaVuSerif.ttf"
-    ]
-    serif_italic_fonts = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
-        "georgiai.ttf",
-        "DejaVuSerif-Italic.ttf"
-    ]
-
-    f_sub = load_font(bold_fonts, 25)
-    f_title = load_font(bold_fonts, 56)
-    f_reg = load_font(reg_fonts, 24)
-    f_name = load_font(bold_fonts, 66)
-    f_opera = load_font(bold_fonts, 30)
-    f_specs = load_font(bold_fonts, 22)
-    f_body = load_font(serif_fonts, 30)
-    f_small_lbl = load_font(bold_fonts, 20)
-    f_sig = load_font(serif_italic_fonts, 32)
-    f_seal_big = load_font(bold_fonts, 30)
-    f_seal_sm = load_font(bold_fonts, 18)
+    f_sub = load_font(font_candidates_bold, 25)
+    f_title = load_font(font_candidates_bold, 56)
+    f_reg = load_font(font_candidates_reg, 24)
+    f_name = load_font(font_candidates_bold, 66)
+    f_opera = load_font(font_candidates_bold, 30)
+    f_specs = load_font(font_candidates_bold, 22)
+    f_body = load_font(font_candidates_serif, 30)
+    f_small_lbl = load_font(font_candidates_bold, 20)
+    f_sig = load_font(font_candidates_italic, 32)
+    f_seal_big = load_font(font_candidates_bold, 30)
+    f_seal_sm = load_font(font_candidates_bold, 18)
 
     def center_text(y, text, font, fill):
         bbox = draw.textbbox((0, 0), text, font=font)
@@ -101,10 +108,10 @@ def genera_certificato_png():
     center_text(152, "EDIZIONE SPECIALE NATALE", f_reg, gold_light)
 
     center_text(225, "CERTIFICATO DI", f_title, white)
-    center_text(292, "AUTENTICITÀ", f_title, white)
+    center_text(292, "AUTENTICITA'", f_title, white)
 
     center_text(380, "ESEMPLARE UNICO 1 DI 1", f_sub, gold_light)
-    center_text(418, "REGISTRO N° 25-12-2026-MP", f_reg, muted)
+    center_text(418, "REGISTRO N. 25-12-2026-MP", f_reg, muted)
 
     # Linea oro divisoria
     draw.line([(160, 475), (W - 160, 475)], fill=gold, width=4)
@@ -113,18 +120,18 @@ def genera_certificato_png():
     center_text(520, "CONFERITO UFFICIALMENTE A:", f_reg, cream)
     center_text(572, "MICHELE PIZZO", f_name, gold_light)
 
-    # Opera & Specifiche
+    # Opera & Specifiche (con separatori compatibili al 100%)
     center_text(685, "Opera: Teca Espositiva", f_opera, white)
     center_text(728, "«Lotus Cortina Mk1 (1963) #63»", f_opera, gold_light)
-    center_text(785, "105 hp / 78 kW • 1558 cc Twin-Cam", f_specs, muted)
-    center_text(818, "0–100 km/h in 9,1 s • Top Speed 168 km/h", f_specs, muted)
+    center_text(785, "105 hp / 78 kW  |  1558 cc Twin-Cam", f_specs, muted)
+    center_text(818, "0-100 km/h in 9,1 s  |  Top Speed 168 km/h", f_specs, muted)
 
-    # Testo descrittivo grande e leggibile
+    # Testo descrittivo (apostrofi puliti al posto degli accenti che il font base non legge)
     righe_corpo = [
         "Si attesta che questa teca da collezione",
-        "è un pezzo unico ed irripetibile al mondo:",
-        "la grafica tecnica è stata disegnata su misura",
-        "e ogni componente è stato scelto, allestito",
+        "e' un pezzo unico ed irripetibile al mondo:",
+        "la grafica tecnica e' stata disegnata su misura",
+        "e ogni componente e' stato scelto, allestito",
         "e assemblato con cura per dare vita a un",
         "esemplare esclusivo pensato apposta per te."
     ]
@@ -143,16 +150,23 @@ def genera_certificato_png():
     center_text(sy - 30, "1 DI 1", f_seal_big, gold_light)
     center_text(sy + 12, "CUSTOM", f_seal_sm, gold)
 
-    # Data a sinistra & Firma a destra ben dimensionate
+    # Data a sinistra
     draw.text((100, 1230), "DATA DI EMISSIONE", font=f_small_lbl, fill=muted)
     draw.text((100, 1262), "25 Dicembre 2026", font=f_sub, fill=white)
 
+    # Firma a destra + Cuore rosso disegnato graficamente (zero quadratini!)
     r_lbl = "IDEATO E ASSEMBLATO DA"
-    r_sig = "Laura Russo ❤️"
+    r_sig = "Laura Russo"
     w_lbl = draw.textbbox((0, 0), r_lbl, font=f_small_lbl)[2]
     w_sig = draw.textbbox((0, 0), r_sig, font=f_sig)[2]
     draw.text((W - 100 - w_lbl, 1230), r_lbl, font=f_small_lbl, fill=muted)
-    draw.text((W - 100 - w_sig, 1262), r_sig, font=f_sig, fill=gold_light)
+    draw.text((W - 134 - w_sig, 1262), r_sig, font=f_sig, fill=gold_light)
+
+    # Cuoricino rosso disegnato accanto a Laura Russo
+    hx, hy = W - 114, 1277
+    draw.ellipse([hx - 10, hy - 6, hx, hy + 4], fill="#e63946")
+    draw.ellipse([hx, hy - 6, hx + 10, hy + 4], fill="#e63946")
+    draw.polygon([(hx - 10, hy), (hx + 10, hy), (hx, hy + 12)], fill="#e63946")
 
     buf = BytesIO()
     img.save(buf, format="PNG")
