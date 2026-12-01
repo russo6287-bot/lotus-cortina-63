@@ -16,84 +16,143 @@ def get_base64_image(image_path):
         return base64.b64encode(f.read()).decode()
 
 def genera_certificato_png():
-    W, H = 1200, 840
+    W, H = 1080, 1520
     img = Image.new("RGB", (W, H), "#0b1410")
     draw = ImageDraw.Draw(img)
 
+    # Sfondo con sfumatura verde racing -> nero -> verde racing
     for y in range(H):
         dist = abs(y - H / 2) / (H / 2)
-        r = int(11 + 6 * dist)
-        g = int(20 + 26 * dist)
-        b = int(16 + 14 * dist)
+        r = int(10 + 8 * dist)
+        g = int(18 + 34 * dist)
+        b = int(14 + 18 * dist)
         draw.line([(0, y), (W, y)], fill=(r, g, b))
 
     gold = "#d4af37"
     gold_light = "#f7df8b"
     white = "#ffffff"
-    cream = "#e6ede8"
-    muted = "#9eb0a5"
+    cream = "#eef3ef"
+    muted = "#a8bab0"
 
-    draw.rectangle([32, 32, W - 32, H - 32], outline=gold, width=6)
-    draw.rectangle([50, 50, W - 50, H - 50], outline=gold, width=2)
+    # Doppia cornice dorata ufficiale
+    draw.rectangle([36, 36, W - 36, H - 36], outline=gold, width=8)
+    draw.rectangle([60, 60, W - 60, H - 60], outline=gold, width=3)
 
-    for cx, cy in [(50, 50), (W - 50, 50), (50, H - 50), (W - 50, H - 50)]:
-        draw.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=gold)
+    # Borchie dorate agli angoli
+    for cx, cy in [(60, 60), (W - 60, 60), (60, H - 60), (W - 60, H - 60)]:
+        draw.ellipse([cx - 11, cy - 11, cx + 11, cy + 11], fill=gold)
 
-    def load_font(names, size):
-        for name in names:
+    # Caricamento font ad alta leggibilità (Linux + Windows + Pillow 10+ scalabile)
+    def load_font(paths, size):
+        for path in paths:
             try:
-                return ImageFont.truetype(name, size)
+                return ImageFont.truetype(path, size)
             except Exception:
                 pass
-        return ImageFont.load_default()
+        try:
+            return ImageFont.load_default(size=size)
+        except Exception:
+            return ImageFont.load_default()
 
-    f_sub = load_font(["arialbd.ttf", "DejaVuSans-Bold.ttf"], 20)
-    f_title = load_font(["arialbd.ttf", "DejaVuSans-Bold.ttf"], 46)
-    f_reg = load_font(["arial.ttf", "DejaVuSans.ttf"], 18)
-    f_name = load_font(["arialbd.ttf", "DejaVuSans-Bold.ttf"], 50)
-    f_serif_b = load_font(["georgiab.ttf", "timesbd.ttf", "DejaVuSerif-Bold.ttf"], 24)
-    f_serif = load_font(["georgia.ttf", "times.ttf", "DejaVuSerif.ttf"], 22)
-    f_serif_i = load_font(["georgiai.ttf", "timesi.ttf", "DejaVuSerif-Italic.ttf"], 24)
-    f_small = load_font(["arialbd.ttf", "DejaVuSans-Bold.ttf"], 14)
+    bold_fonts = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "arialbd.ttf",
+        "DejaVuSans-Bold.ttf"
+    ]
+    reg_fonts = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "arial.ttf",
+        "DejaVuSans.ttf"
+    ]
+    serif_fonts = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+        "georgia.ttf",
+        "DejaVuSerif.ttf"
+    ]
+    serif_italic_fonts = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
+        "georgiai.ttf",
+        "DejaVuSerif-Italic.ttf"
+    ]
+
+    f_sub = load_font(bold_fonts, 25)
+    f_title = load_font(bold_fonts, 56)
+    f_reg = load_font(reg_fonts, 24)
+    f_name = load_font(bold_fonts, 66)
+    f_opera = load_font(bold_fonts, 30)
+    f_specs = load_font(bold_fonts, 22)
+    f_body = load_font(serif_fonts, 30)
+    f_small_lbl = load_font(bold_fonts, 20)
+    f_sig = load_font(serif_italic_fonts, 32)
+    f_seal_big = load_font(bold_fonts, 30)
+    f_seal_sm = load_font(bold_fonts, 18)
 
     def center_text(y, text, font, fill):
         bbox = draw.textbbox((0, 0), text, font=font)
         tw = bbox[2] - bbox[0]
         draw.text(((W - tw) / 2, y), text, font=font, fill=fill)
 
-    center_text(88, "ARCHIVIO COLLEZIONI PRIVATE  •  EDIZIONE SPECIALE NATALE", f_sub, gold)
-    center_text(135, "CERTIFICATO DI AUTENTICITÀ", f_title, white)
-    center_text(198, "ESEMPLARE UNICO 1 DI 1   |   REGISTRO N° 25-12-2026-MP", f_reg, muted)
+    # Intestazione
+    center_text(115, "ARCHIVIO COLLEZIONI PRIVATE", f_sub, gold)
+    center_text(152, "EDIZIONE SPECIALE NATALE", f_reg, gold_light)
 
-    draw.line([(260, 236), (W - 260, 236)], fill=gold, width=3)
+    center_text(225, "CERTIFICATO DI", f_title, white)
+    center_text(292, "AUTENTICITÀ", f_title, white)
 
-    center_text(270, "SI CERTIFICA CHE LA PRESENTE OPERA È STATA REALIZZATA E CONFERITA A:", f_reg, cream)
-    center_text(312, "MICHELE PIZZO", f_name, gold_light)
+    center_text(380, "ESEMPLARE UNICO 1 DI 1", f_sub, gold_light)
+    center_text(418, "REGISTRO N° 25-12-2026-MP", f_reg, muted)
 
-    center_text(390, "Opera: Teca Espositiva «Lotus Cortina Mk1 (1963) #63»", f_serif_b, white)
-    center_text(426, "105 hp / 78 kW  •  1558 cc Twin-Cam  •  0–100 km/h in 9,1 s  •  Top Speed 168 km/h", f_reg, gold_light)
+    # Linea oro divisoria
+    draw.line([(160, 475), (W - 160, 475)], fill=gold, width=4)
 
-    center_text(482, "Si attesta che questa teca da collezione è un pezzo unico ed irripetibile al mondo:", f_serif, cream)
-    center_text(516, "la grafica tecnica è stata disegnata su misura e ogni componente è stato scelto, allestito", f_serif, cream)
-    center_text(550, "e assemblato con cura per dare vita a un esemplare esclusivo pensato apposta per te.", f_serif, cream)
+    # Destinatario
+    center_text(520, "CONFERITO UFFICIALMENTE A:", f_reg, cream)
+    center_text(572, "MICHELE PIZZO", f_name, gold_light)
 
-    draw.line([(120, 610), (W - 120, 610)], fill="#5e5226", width=2)
+    # Opera & Specifiche
+    center_text(685, "Opera: Teca Espositiva", f_opera, white)
+    center_text(728, "«Lotus Cortina Mk1 (1963) #63»", f_opera, gold_light)
+    center_text(785, "105 hp / 78 kW • 1558 cc Twin-Cam", f_specs, muted)
+    center_text(818, "0–100 km/h in 9,1 s • Top Speed 168 km/h", f_specs, muted)
 
-    draw.text((130, 642), "DATA DI EMISSIONE", font=f_small, fill=muted)
-    draw.text((130, 668), "25 Dicembre 2026", font=f_sub, fill=white)
+    # Testo descrittivo grande e leggibile
+    righe_corpo = [
+        "Si attesta che questa teca da collezione",
+        "è un pezzo unico ed irripetibile al mondo:",
+        "la grafica tecnica è stata disegnata su misura",
+        "e ogni componente è stato scelto, allestito",
+        "e assemblato con cura per dare vita a un",
+        "esemplare esclusivo pensato apposta per te."
+    ]
+    y_cursor = 895
+    for riga in righe_corpo:
+        center_text(y_cursor, riga, f_body, cream)
+        y_cursor += 44
 
-    sx, sy = W // 2, 690
-    draw.ellipse([sx - 56, sy - 56, sx + 56, sy + 56], fill="#172920", outline=gold, width=4)
-    draw.ellipse([sx - 46, sy - 46, sx + 46, sy + 46], outline=gold, width=1)
-    center_text(sy - 20, "1 DI 1", f_sub, gold_light)
-    center_text(sy + 6, "CUSTOM", f_small, gold)
+    # Linea inferiore
+    draw.line([(110, 1195), (W - 110, 1195)], fill="#6e5f2c", width=3)
 
-    r_lbl = "IDEATO E ASSEMBLATO CON AMORE DA"
-    r_sig = "Chi ti ama infinitamente ❤️"
-    w_lbl = draw.textbbox((0, 0), r_lbl, font=f_small)[2]
-    w_sig = draw.textbbox((0, 0), r_sig, font=f_serif_i)[2]
-    draw.text((W - 130 - w_lbl, 642), r_lbl, font=f_small, fill=muted)
-    draw.text((W - 130 - w_sig, 668), r_sig, font=f_serif_i, fill=gold_light)
+    # Sigillo centrale 1 DI 1 CUSTOM
+    sx, sy = W // 2, 1320
+    draw.ellipse([sx - 82, sy - 82, sx + 82, sy + 82], fill="#172920", outline=gold, width=5)
+    draw.ellipse([sx - 68, sy - 68, sx + 68, sy + 68], outline=gold, width=2)
+    center_text(sy - 30, "1 DI 1", f_seal_big, gold_light)
+    center_text(sy + 12, "CUSTOM", f_seal_sm, gold)
+
+    # Data a sinistra & Firma a destra ben dimensionate
+    draw.text((100, 1230), "DATA DI EMISSIONE", font=f_small_lbl, fill=muted)
+    draw.text((100, 1262), "25 Dicembre 2026", font=f_sub, fill=white)
+
+    r_lbl = "IDEATO E ASSEMBLATO DA"
+    r_sig = "Laura Russo ❤️"
+    w_lbl = draw.textbbox((0, 0), r_lbl, font=f_small_lbl)[2]
+    w_sig = draw.textbbox((0, 0), r_sig, font=f_sig)[2]
+    draw.text((W - 100 - w_lbl, 1230), r_lbl, font=f_small_lbl, fill=muted)
+    draw.text((W - 100 - w_sig, 1262), r_sig, font=f_sig, fill=gold_light)
 
     buf = BytesIO()
     img.save(buf, format="PNG")
